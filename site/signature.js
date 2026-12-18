@@ -18,7 +18,7 @@ export const GMAIL_SIGNATURE_LIMIT = 10000;
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^\+?[0-9\s().-]+$/;
-const COLOR_KEYS = ['navy', 'orange', 'buttonOrange', 'contact', 'muted', 'faint', 'separator'];
+const COLOR_KEYS = ['navy', 'orange', 'buttonColor', 'contact', 'muted', 'faint', 'separator'];
 
 /** Escape a value for use in HTML text or a double-quoted attribute. */
 export function escapeHtml(value) {
@@ -197,7 +197,7 @@ function shadeHexColor(hex, factor) {
  * the shared button colour so they stay in step if a maintainer retunes it.
  */
 export function getSiteButtonPalette(config) {
-  const base = config.colors.buttonOrange.toUpperCase();
+  const base = config.colors.buttonColor.toUpperCase();
   return {
     base,
     hover: shadeHexColor(base, 0.9),
@@ -275,8 +275,8 @@ export function buildSignatureHtml(rawDetails = {}, config) {
         <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse: collapse;">
           <tbody>
             <tr>
-              <td>
-                <a class="wb-site-link" href="${escapeHtml(config.website.url)}" style="display: inline-block; background-color: ${siteButton.base}; color: ${siteButton.text}; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap; border-radius: 14px; padding: 6px 14px;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
+              <td class="wb-site-pill" bgcolor="${siteButton.base}" style="background-color: ${siteButton.base}; border-radius: 999px; padding: 6px 14px;">
+                <a class="wb-site-link" href="${escapeHtml(config.website.url)}" style="color: ${siteButton.text}; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
               </td>
             </tr>
           </tbody>
@@ -319,22 +319,25 @@ export function buildDocumentHtml(rawDetails = {}, config) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>
-  .wb-site-link {
+  .wb-site-pill {
+    cursor: pointer;
     transition: background-color 140ms ease, transform 90ms ease;
   }
-  .wb-site-link:hover {
+  .wb-site-pill:hover {
     background-color: ${siteButton.hover} !important;
   }
-  .wb-site-link:active {
+  .wb-site-pill:active,
+  .wb-site-pill:has(.wb-site-link:active) {
     background-color: ${siteButton.active} !important;
     transform: translateY(1px);
   }
   .wb-site-link:focus-visible {
     outline: 2px solid ${escapeHtml(config.colors.orange)};
     outline-offset: 3px;
+    border-radius: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .wb-site-link {
+    .wb-site-pill {
       transition: none;
     }
   }

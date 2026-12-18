@@ -47,8 +47,8 @@ test('team config is valid and holds the final company details', () => {
   assert.equal(config.addressLines.length, 4);
   assert.equal(config.addressLines[3], '46350 Petaling Jaya, Selangor');
   assert.equal(config.setupVideoUrl, '');
-  assert.equal(config.colors.buttonOrange, '#B65535');
-  assert.equal(config.colors.logoOrange, undefined);
+  assert.equal(config.colors.buttonColor, '#607196');
+  assert.equal(config.colors.buttonOrange, undefined);
 });
 
 test('signature has the agreed header, title pipe, contact line, address and pill', () => {
@@ -63,25 +63,31 @@ test('signature has the agreed header, title pipe, contact line, address and pil
   assert.ok(html.includes('+60 18-310 9742'));
   assert.ok(html.includes('border-bottom: 2px solid #F04E23'));
   assert.ok(html.includes('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"'));
-  // The website pill is one inline-styled link in a subdued brand orange.
+  // The pill shape and fill live on the table cell, with the link inside. This
+  // is the email-safe structure Gmail keeps when HTML is pasted as a signature.
   assert.ok(
     html.includes(
-      '<a class="wb-site-link" href="https://wirabot.com" style="display: inline-block; background-color: #B65535; color: #FFFFFF; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap; border-radius: 14px; padding: 6px 14px;">wirabot.com&nbsp;&nbsp;&#8599;</a>',
+      '<td class="wb-site-pill" bgcolor="#607196" style="background-color: #607196; border-radius: 999px; padding: 6px 14px;">',
     ),
   );
-  assert.ok(!html.includes('bgcolor='));
-  assert.ok(!html.includes('logoOrange'));
+  assert.ok(
+    html.includes(
+      '<a class="wb-site-link" href="https://wirabot.com" style="color: #FFFFFF; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">wirabot.com&nbsp;&nbsp;&#8599;</a>',
+    ),
+  );
+  assert.ok(html.includes('border-radius: 999px'));
+  assert.ok(!html.includes('buttonOrange'));
   assert.ok(!html.includes('raw.githubusercontent.com'));
   assert.ok(!html.includes('<style'));
 });
 
-test('website button palette stays subdued, derived and readable', () => {
+test('website button palette stays derived and readable', () => {
   const palette = getSiteButtonPalette(config);
 
   assert.deepEqual(palette, {
-    base: '#B65535',
-    hover: '#A44D30',
-    active: '#92442A',
+    base: '#607196',
+    hover: '#566687',
+    active: '#4D5A78',
     text: '#FFFFFF',
   });
 
@@ -97,7 +103,7 @@ test('website button palette stays subdued, derived and readable', () => {
   // Retuning the shared button colour automatically moves its hover and active shades.
   const retuned = getSiteButtonPalette({
     ...config,
-    colors: { ...config.colors, buttonOrange: '#aa5533' },
+    colors: { ...config.colors, buttonColor: '#aa5533' },
   });
   assert.deepEqual(retuned, {
     base: '#AA5533',
@@ -236,7 +242,7 @@ test('config validation catches broken shared settings', () => {
     addressLines: ['one', 'two', 'three'],
     logoUrl: '/assets/logo.png',
     setupVideoUrl: 'javascript:alert(1)',
-    colors: { ...config.colors, navy: 'navy', buttonOrange: 'orange' },
+    colors: { ...config.colors, navy: 'navy', buttonColor: 'not-a-colour' },
   };
 
   const errors = validateConfig(broken);
@@ -247,7 +253,7 @@ test('config validation catches broken shared settings', () => {
   assert.match(joined, /logoUrl/);
   assert.match(joined, /setupVideoUrl/);
   assert.match(joined, /colors\.navy/);
-  assert.match(joined, /colors\.buttonOrange/);
+  assert.match(joined, /colors\.buttonColor/);
   assert.deepEqual(validateConfig(null), ['Configuration must be a JSON object.']);
   assert.throws(() => buildSignatureHtml(adam, broken), /Invalid team configuration/);
 });
@@ -280,10 +286,11 @@ test('plain text and downloadable document mirror the signature', () => {
   assert.ok(documentHtml.endsWith('</body>\n</html>\n'));
 
   // A downloaded file opened in a browser gets hover and pressed feedback.
-  assert.ok(documentHtml.includes('.wb-site-link:hover {\n    background-color: #A44D30 !important;\n  }'));
-  assert.ok(documentHtml.includes('.wb-site-link:active {\n    background-color: #92442A !important;\n    transform: translateY(1px);\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:hover {\n    background-color: #566687 !important;\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #4D5A78 !important;\n    transform: translateY(1px);\n  }'));
   assert.ok(documentHtml.includes('transition: background-color 140ms ease, transform 90ms ease;'));
   assert.ok(documentHtml.includes('@media (prefers-reduced-motion: reduce)'));
+  assert.ok(documentHtml.includes('border-radius: 999px; padding: 6px 14px;'));
 });
 
 test('download filename is readable and safe', () => {

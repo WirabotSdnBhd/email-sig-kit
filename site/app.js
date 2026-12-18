@@ -404,6 +404,16 @@ function bindEvents() {
     event.preventDefault();
     handleCopy();
   });
+
+  // In the preview, the whole pill opens the website (the email itself only
+  // makes the text clickable, so the extra padding area is a preview nicety).
+  els.preview.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return;
+    const pill = event.target.closest('.wb-site-pill');
+    const link = pill?.querySelector('a[href^="http"]');
+    if (link) link.click();
+  });
+
   els.copyButton.addEventListener('click', handleCopy);
   els.downloadButton.addEventListener('click', handleDownload);
   els.clearButton.addEventListener('click', handleClear);

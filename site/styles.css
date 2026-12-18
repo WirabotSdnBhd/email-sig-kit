@@ -527,22 +527,25 @@ button {
 
 /* Hover and pressed feedback for the website pill. These states work in the
    live preview and downloaded HTML; Gmail keeps only the inline resting style. */
-.signature-preview .wb-site-link {
+.signature-preview .wb-site-pill {
+  cursor: pointer;
   transition: background-color 0.14s ease, transform 0.09s ease;
 }
 
-.signature-preview .wb-site-link:hover {
-  background-color: var(--site-button-hover, #a44d30) !important;
+.signature-preview .wb-site-pill:hover {
+  background-color: var(--site-button-hover, #566687) !important;
 }
 
-.signature-preview .wb-site-link:active {
-  background-color: var(--site-button-active, #92442a) !important;
+.signature-preview .wb-site-pill:active,
+.signature-preview .wb-site-pill:has(.wb-site-link:active) {
+  background-color: var(--site-button-active, #4d5a78) !important;
   transform: translateY(1px);
 }
 
 .signature-preview .wb-site-link:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .preview-loading {
