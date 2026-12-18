@@ -33,6 +33,7 @@ test('team config is valid and holds the final company details', () => {
   assert.equal(config.addressLines.length, 4);
   assert.equal(config.addressLines[3], '46350 Petaling Jaya, Selangor');
   assert.equal(config.setupVideoUrl, '');
+  assert.equal(config.colors.logoOrange, '#F04B17');
 });
 
 test('signature has the agreed header, title pipe, contact line, address and pill', () => {
@@ -49,7 +50,10 @@ test('signature has the agreed header, title pipe, contact line, address and pil
   assert.ok(html.includes('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"'));
   assert.ok(html.includes('href="https://wirabot.com"'));
   assert.ok(html.includes('wirabot.com&nbsp;&nbsp;&#8599;'));
-  assert.ok(html.includes('background-color: #0A1628'));
+  // The website pill uses the colour sampled from the logo, with navy text for contrast.
+  assert.ok(html.includes('bgcolor="#F04B17" style="background-color: #F04B17; border-radius: 14px; padding: 6px 14px;">'));
+  assert.ok(html.includes('<a href="https://wirabot.com" style="color: #0A1628; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">'));
+  assert.ok(!html.includes('bgcolor="#0A1628"'));
   assert.ok(!html.includes('raw.githubusercontent.com'));
 });
 
@@ -182,7 +186,7 @@ test('config validation catches broken shared settings', () => {
     addressLines: ['one', 'two', 'three'],
     logoUrl: '/assets/logo.png',
     setupVideoUrl: 'javascript:alert(1)',
-    colors: { ...config.colors, navy: 'navy' },
+    colors: { ...config.colors, navy: 'navy', logoOrange: 'orange' },
   };
 
   const errors = validateConfig(broken);
@@ -193,6 +197,7 @@ test('config validation catches broken shared settings', () => {
   assert.match(joined, /logoUrl/);
   assert.match(joined, /setupVideoUrl/);
   assert.match(joined, /colors\.navy/);
+  assert.match(joined, /colors\.logoOrange/);
   assert.deepEqual(validateConfig(null), ['Configuration must be a JSON object.']);
   assert.throws(() => buildSignatureHtml(adam, broken), /Invalid team configuration/);
 });

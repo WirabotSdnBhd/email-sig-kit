@@ -37,7 +37,7 @@ Edit [`site/config.json`](site/config.json), commit, and push to `main`. The dep
 | `logoUrl` | Absolute `https://` URL of the logo embedded in copied signatures. Keep this URL stable. |
 | `logoPath` | Path to the bundled logo, used only for the on-page preview when running locally. |
 | `setupVideoUrl` | Leave as `""` to hide the video button. Set an `https://` URL to show **Watch the setup video** under the Gmail steps. |
-| `colors` | Six-digit hex colours for the signature: `navy`, `orange`, `contact`, `muted`, `faint`, `separator`. |
+| `colors` | Six-digit hex colours for the signature: `navy`, `orange`, `logoOrange` (the website button, sampled from the logo), `contact`, `muted`, `faint`, `separator`. |
 
 The page validates this file on load. A broken setting shows an error message instead of producing a malformed signature, and the checks reject missing or wrongly typed values.
 

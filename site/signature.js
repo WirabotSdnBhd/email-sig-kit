@@ -18,7 +18,7 @@ export const GMAIL_SIGNATURE_LIMIT = 10000;
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^\+?[0-9\s().-]+$/;
-const COLOR_KEYS = ['navy', 'orange', 'contact', 'muted', 'faint', 'separator'];
+const COLOR_KEYS = ['navy', 'orange', 'logoOrange', 'contact', 'muted', 'faint', 'separator'];
 
 /** Escape a value for use in HTML text or a double-quoted attribute. */
 export function escapeHtml(value) {
@@ -250,8 +250,8 @@ export function buildSignatureHtml(rawDetails = {}, config) {
         <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse: collapse;">
           <tbody>
             <tr>
-              <td bgcolor="${colors.navy}" style="background-color: ${colors.navy}; border-radius: 14px; padding: 6px 14px;">
-                <a href="${escapeHtml(config.website.url)}" style="color: #ffffff; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
+              <td bgcolor="${colors.logoOrange}" style="background-color: ${colors.logoOrange}; border-radius: 14px; padding: 6px 14px;">
+                <a href="${escapeHtml(config.website.url)}" style="color: ${colors.navy}; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
               </td>
             </tr>
           </tbody>

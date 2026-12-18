@@ -122,6 +122,12 @@ test('filled details produce a ready signature with title, contact links and opt
     tel: root.querySelector('a[href^="tel:"]')?.getAttribute('href'),
     telText: root.querySelector('a[href^="tel:"]')?.textContent,
     site: root.querySelector('a[href="https://wirabot.com"]')?.textContent.replace(/\u00a0/g, ' '),
+    siteBackground: getComputedStyle(
+      root.querySelector('a[href="https://wirabot.com"]').parentElement,
+    ).backgroundColor,
+    siteTextColor: getComputedStyle(
+      root.querySelector('a[href="https://wirabot.com"]'),
+    ).color,
     address: [...root.querySelectorAll('td')]
       .find((td) => td.textContent.includes('Unit 705, Block A,'))
       ?.innerText.replace(/\u00a0/g, ' '),
@@ -132,6 +138,8 @@ test('filled details produce a ready signature with title, contact links and opt
   expect(signature.tel).toBe('tel:+60123456789');
   expect(signature.telText).toBe('+60 12-345 6789');
   expect(signature.site).toBe('wirabot.com  \u2197');
+  expect(signature.siteBackground).toBe('rgb(240, 75, 23)');
+  expect(signature.siteTextColor).toBe('rgb(10, 22, 40)');
   expect(signature.address.split('\n')).toEqual(config.addressLines);
 
   // Removing the phone keeps the signature valid and drops the separator.
@@ -272,6 +280,7 @@ test('copy button puts rich HTML and plain text on the clipboard with the produc
   expect(html).toContain('href="mailto:nurul.aisyah@wirabot.com"');
   expect(html).toContain('href="tel:+60123456789"');
   expect(html).toContain('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"');
+  expect(html).toContain('bgcolor="#F04B17"');
   expect(html).toContain('46350 Petaling Jaya, Selangor');
   expect(html).not.toContain('127.0.0.1');
   expect(html.length).toBeLessThan(10000);
@@ -397,6 +406,7 @@ test('download button saves a complete HTML document with the signature', async 
   expect(file).toContain('<title>Nurul Aisyah | Wirabot email signature</title>');
   expect(file).toContain('Senior Robotics Engineer</span><span style="color: #A6ADB7;">&nbsp;|&nbsp;</span>Wirabot Sdn. Bhd.');
   expect(file).toContain('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"');
+  expect(file).toContain('bgcolor="#F04B17"');
   expect(file).toContain('46350 Petaling Jaya, Selangor');
   expect(file).not.toContain('127.0.0.1');
 
