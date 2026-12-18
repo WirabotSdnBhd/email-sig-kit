@@ -46,7 +46,10 @@ test('team config is valid and holds the final company details', () => {
   assert.equal(config.logoUrl, 'https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png');
   assert.equal(config.addressLines.length, 4);
   assert.equal(config.addressLines[3], '46350 Petaling Jaya, Selangor');
-  assert.equal(config.setupVideoUrl, '');
+  assert.equal(
+    config.setupVideoUrl,
+    'https://wirabotsdnbhd.github.io/email-sig-kit/assets/gmail-signature-tutorial.mp4',
+  );
   assert.equal(config.colors.buttonColor, '#F04B17');
   assert.equal(config.colors.buttonOrange, undefined);
 });

@@ -48,7 +48,11 @@ test('loads shared company settings and starts with an example preview', async (
   await expect(page.locator('#copy-button')).toBeEnabled();
   await expect(page.locator('#download-button')).toBeEnabled();
   await expect(page.locator('#clear-button')).toBeDisabled();
-  await expect(page.locator('#video-link')).toBeHidden();
+  await expect(page.locator('#video-link')).toBeVisible();
+  await expect(page.locator('#video-link')).toHaveAttribute(
+    'href',
+    'https://wirabotsdnbhd.github.io/email-sig-kit/assets/gmail-signature-tutorial.mp4',
+  );
 
   const preview = page.locator('#signature-preview');
   await expect(preview).toContainText('Your Name');
