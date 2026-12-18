@@ -63,11 +63,18 @@ test('signature has the agreed header, title pipe, contact line, address and pil
   assert.ok(html.includes('+60 18-310 9742'));
   assert.ok(html.includes('border-bottom: 2px solid #F04E23'));
   assert.ok(html.includes('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"'));
-  // The pill shape and fill live on the table cell, with the link inside. This
-  // is the email-safe structure Gmail keeps when HTML is pasted as a signature.
+  // At rest the pill is an outline: white fill, a 1px orange border and navy
+  // text, all on the wrapping table cell. This is the state Gmail preserves.
+  // The pill's own table uses the separate border model, because rounded
+  // borders on a collapsed table cell render square.
   assert.ok(
     html.includes(
-      '<td class="wb-site-pill" bgcolor="#F04B17" style="background-color: #F04B17; border-radius: 999px; padding: 6px 14px;">',
+      [
+        '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse: separate;">',
+        '          <tbody>',
+        '            <tr>',
+        '              <td class="wb-site-pill" bgcolor="#FFFFFF" style="background-color: #FFFFFF; border: 1px solid #F04B17; border-radius: 999px; padding: 5px 13px;">',
+      ].join('\n'),
     ),
   );
   assert.ok(
@@ -81,36 +88,40 @@ test('signature has the agreed header, title pipe, contact line, address and pil
   assert.ok(!html.includes('<style'));
 });
 
-test('website button palette stays derived and readable in every state', () => {
+test('website pill palette is outlined at rest and readable in every state', () => {
   const palette = getSiteButtonPalette(config);
 
   assert.deepEqual(palette, {
     base: '#F04B17',
-    hover: '#D34214',
+    rest: '#FFFFFF',
+    hover: '#F04B17',
     active: '#C53D13',
     text: '#0A1628',
-    hoverText: '#FFFFFF',
+    hoverText: '#0A1628',
     activeText: '#FFFFFF',
   });
 
-  const textKeys = { base: 'text', hover: 'hoverText', active: 'activeText' };
-  for (const [state, textKey] of Object.entries(textKeys)) {
+  const backgroundKeys = { rest: 'text', hover: 'hoverText', active: 'activeText' };
+  for (const [backgroundKey, textKey] of Object.entries(backgroundKeys)) {
     assert.ok(
-      contrastRatio(palette[state], palette[textKey]) >= 4.5,
-      `${state} ${palette[state]} should have at least 4.5:1 contrast with ${palette[textKey]} text`,
+      contrastRatio(palette[backgroundKey], palette[textKey]) >= 4.5,
+      `${backgroundKey} ${palette[backgroundKey]} should have at least 4.5:1 contrast with ${palette[textKey]} text`,
     );
   }
+  // The outline itself is a non-text boundary and needs at least 3:1 on the white fill.
+  assert.ok(contrastRatio(palette.base, palette.rest) >= 3);
 
-  // A darker shared button colour moves the derived shades and text colours with it.
+  // A darker shared button colour moves the derived pressed shade and text colours with it.
   const retuned = getSiteButtonPalette({
     ...config,
     colors: { ...config.colors, buttonColor: '#aa5533' },
   });
   assert.deepEqual(retuned, {
     base: '#AA5533',
-    hover: '#964B2D',
+    rest: '#FFFFFF',
+    hover: '#AA5533',
     active: '#8B462A',
-    text: '#FFFFFF',
+    text: '#0A1628',
     hoverText: '#FFFFFF',
     activeText: '#FFFFFF',
   });
@@ -288,15 +299,15 @@ test('plain text and downloadable document mirror the signature', () => {
   assert.ok(documentHtml.includes('<table cellpadding="0" cellspacing="0"'));
   assert.ok(documentHtml.endsWith('</body>\n</html>\n'));
 
-  // A downloaded file opened in a browser gets hover and pressed feedback.
-  assert.ok(documentHtml.includes('.wb-site-pill:hover {\n    background-color: #D34214 !important;\n  }'));
-  assert.ok(documentHtml.includes('.wb-site-pill:hover .wb-site-link {\n    color: #FFFFFF !important;\n  }'));
-  assert.ok(documentHtml.includes('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #C53D13 !important;\n    transform: translateY(1px);\n  }'));
+  // A downloaded file opened in a browser gets outline-to-solid hover and pressed feedback.
+  assert.ok(documentHtml.includes('.wb-site-pill:hover {\n    background-color: #F04B17 !important;\n    border-color: #F04B17 !important;\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:hover .wb-site-link {\n    color: #0A1628 !important;\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #C53D13 !important;\n    border-color: #C53D13 !important;\n    transform: translateY(1px);\n  }'));
   assert.ok(documentHtml.includes('.wb-site-pill:active .wb-site-link,\n  .wb-site-pill:has(.wb-site-link:active) .wb-site-link {\n    color: #FFFFFF !important;\n  }'));
-  assert.ok(documentHtml.includes('transition: background-color 140ms ease, transform 90ms ease;'));
+  assert.ok(documentHtml.includes('transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;'));
   assert.ok(documentHtml.includes('transition: color 140ms ease;'));
   assert.ok(documentHtml.includes('@media (prefers-reduced-motion: reduce)'));
-  assert.ok(documentHtml.includes('border-radius: 999px; padding: 6px 14px;'));
+  assert.ok(documentHtml.includes('border: 1px solid #F04B17; border-radius: 999px; padding: 5px 13px;'));
 });
 
 test('download filename is readable and safe', () => {

@@ -211,21 +211,24 @@ function pickButtonText(background, darkText) {
 }
 
 /**
- * Colours for the wirabot.com pill. Hover and pressed shades are derived from
- * the shared button colour so they stay in step if a maintainer retunes it.
+ * Colours for the wirabot.com pill. At rest it is a white pill with an
+ * outline in the shared button colour. Hovering fills it solid with that
+ * colour; pressing fills it with the darker pressed shade (82%).
  * Each state picks whichever of white or brand navy reads more clearly on it.
  */
 export function getSiteButtonPalette(config) {
   const base = config.colors.buttonColor.toUpperCase();
   const navy = config.colors.navy.toUpperCase();
-  const hover = shadeHexColor(base, 0.88);
+  const rest = '#FFFFFF';
+  const hover = base;
   const active = shadeHexColor(base, 0.82);
 
   return {
     base,
+    rest,
     hover,
     active,
-    text: pickButtonText(base, navy),
+    text: pickButtonText(rest, navy),
     hoverText: pickButtonText(hover, navy),
     activeText: pickButtonText(active, navy),
   };
@@ -297,10 +300,10 @@ export function buildSignatureHtml(rawDetails = {}, config) {
     </tr>
     <tr>
       <td>
-        <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse: collapse;">
+        <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse: separate;">
           <tbody>
             <tr>
-              <td class="wb-site-pill" bgcolor="${siteButton.base}" style="background-color: ${siteButton.base}; border-radius: 999px; padding: 6px 14px;">
+              <td class="wb-site-pill" bgcolor="${siteButton.rest}" style="background-color: ${siteButton.rest}; border: 1px solid ${siteButton.base}; border-radius: 999px; padding: 5px 13px;">
                 <a class="wb-site-link" href="${escapeHtml(config.website.url)}" style="color: ${siteButton.text}; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
               </td>
             </tr>
@@ -346,13 +349,14 @@ export function buildDocumentHtml(rawDetails = {}, config) {
 <style>
   .wb-site-pill {
     cursor: pointer;
-    transition: background-color 140ms ease, transform 90ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
   }
   .wb-site-link {
     transition: color 140ms ease;
   }
   .wb-site-pill:hover {
     background-color: ${siteButton.hover} !important;
+    border-color: ${siteButton.hover} !important;
   }
   .wb-site-pill:hover .wb-site-link {
     color: ${siteButton.hoverText} !important;
@@ -360,6 +364,7 @@ export function buildDocumentHtml(rawDetails = {}, config) {
   .wb-site-pill:active,
   .wb-site-pill:has(.wb-site-link:active) {
     background-color: ${siteButton.active} !important;
+    border-color: ${siteButton.active} !important;
     transform: translateY(1px);
   }
   .wb-site-pill:active .wb-site-link,

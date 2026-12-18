@@ -129,6 +129,9 @@ test('filled details produce a ready signature with title, contact links and opt
       site: siteLink.textContent.replace(/\u00a0/g, ' '),
       siteBackground: pillStyle.backgroundColor,
       siteBgAttr: sitePill.getAttribute('bgcolor'),
+      siteBorderColor: pillStyle.borderTopColor,
+      siteBorderWidth: pillStyle.borderTopWidth,
+      siteTableBorderCollapse: getComputedStyle(sitePill.closest('table')).borderCollapse,
       siteTextColor: getComputedStyle(siteLink).color,
       siteRadius: pillStyle.borderTopLeftRadius,
       sitePillHeight: pillRect.height,
@@ -146,8 +149,13 @@ test('filled details produce a ready signature with title, contact links and opt
   expect(signature.tel).toBe('tel:+60123456789');
   expect(signature.telText).toBe('+60 12-345 6789');
   expect(signature.site).toBe('wirabot.com  \u2197');
-  expect(signature.siteBackground).toBe('rgb(240, 75, 23)');
-  expect(signature.siteBgAttr).toBe('#F04B17');
+  // At rest the pill is an outline: white fill, orange border and navy label.
+  expect(signature.siteBackground).toBe('rgb(255, 255, 255)');
+  expect(signature.siteBgAttr).toBe('#FFFFFF');
+  expect(signature.siteBorderColor).toBe('rgb(240, 75, 23)');
+  expect(signature.siteBorderWidth).toBe('1px');
+  // A separate border model is required for the rounded outline to render.
+  expect(signature.siteTableBorderCollapse).toBe('separate');
   expect(signature.siteTextColor).toBe('rgb(10, 22, 40)');
   // The pill must stay fully rounded: its radius covers at least half its height.
   expect(signature.siteRadius).toBe('999px');
@@ -299,8 +307,10 @@ test('copy button puts rich HTML and plain text on the clipboard with the produc
   expect(html).toContain('class="wb-site-pill"');
   expect(html).toContain('class="wb-site-link"');
   expect(html).toMatch(/href="https:\/\/wirabot\.com\/?"/);
-  expect(html).toContain('bgcolor="#F04B17"');
-  expect(html).toContain('background-color: #F04B17');
+  expect(html).toContain('bgcolor="#FFFFFF"');
+  expect(html).toContain('background-color: #FFFFFF');
+  expect(html).toContain('border: 1px solid #F04B17');
+  expect(html).toContain('border-collapse: separate');
   expect(html).toContain('border-radius: 999px');
   expect(html).toContain('color: #0A1628');
   expect(html).not.toContain('target="_blank"');
@@ -340,7 +350,7 @@ test('editing details after copying resets the copied state', async ({ page, con
   expect(errors).toEqual([]);
 });
 
-test('website pill darkens on hover and presses on click in the preview', async ({ page }) => {
+test('website pill fills solid on hover and presses on click in the preview', async ({ page }) => {
   const errors = trackErrors(page);
   await openBuilder(page);
   await fillDetails(page);
@@ -349,13 +359,18 @@ test('website pill darkens on hover and presses on click in the preview', async 
   const link = page.locator('#signature-preview .wb-site-link');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(pill).toHaveCSS('background-color', 'rgb(240, 75, 23)');
+  // At rest it is an outline pill.
+  await expect(pill).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(pill).toHaveCSS('border-top-color', 'rgb(240, 75, 23)');
+  await expect(pill).toHaveCSS('border-top-width', '1px');
   await expect(link).toHaveCSS('color', 'rgb(10, 22, 40)');
   await expect(pill).toHaveCSS('border-top-left-radius', '999px');
 
+  // Hover fills it solid with the brand orange; navy text stays readable.
   await pill.hover();
-  await expect(pill).toHaveCSS('background-color', 'rgb(211, 66, 20)');
-  await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(pill).toHaveCSS('background-color', 'rgb(240, 75, 23)');
+  await expect(pill).toHaveCSS('border-top-color', 'rgb(240, 75, 23)');
+  await expect(link).toHaveCSS('color', 'rgb(10, 22, 40)');
 
   // Keep the test page in place while a real mouse press exercises :active.
   await page.evaluate(() => {
@@ -367,17 +382,20 @@ test('website pill darkens on hover and presses on click in the preview', async 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await expect(pill).toHaveCSS('background-color', 'rgb(197, 61, 19)');
+  await expect(pill).toHaveCSS('border-top-color', 'rgb(197, 61, 19)');
   await expect(pill).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
   await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
 
   await page.mouse.up();
-  await expect(pill).toHaveCSS('background-color', 'rgb(211, 66, 20)');
-  await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await page.mouse.move(8, 8);
   await expect(pill).toHaveCSS('background-color', 'rgb(240, 75, 23)');
+  await expect(pill).toHaveCSS('border-top-color', 'rgb(240, 75, 23)');
+  await expect(link).toHaveCSS('color', 'rgb(10, 22, 40)');
+  await page.mouse.move(8, 8);
+  await expect(pill).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(pill).toHaveCSS('border-top-color', 'rgb(240, 75, 23)');
   await expect(link).toHaveCSS('color', 'rgb(10, 22, 40)');
 
-  // Retuning the shared colour moves the derived shades and text colours with it.
+  // Retuning the shared colour moves the hover fill and pressed shade with it.
   await page.route('**/config.json', (route) =>
     route.fulfill({
       json: { ...config, colors: { ...config.colors, buttonColor: '#AA5533' } },
@@ -387,10 +405,12 @@ test('website pill darkens on hover and presses on click in the preview', async 
   await fillDetails(page);
   const retuned = page.locator('#signature-preview .wb-site-pill');
   const retunedLink = page.locator('#signature-preview .wb-site-link');
-  await expect(retuned).toHaveCSS('background-color', 'rgb(170, 85, 51)');
-  await expect(retunedLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(retuned).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(retuned).toHaveCSS('border-top-color', 'rgb(170, 85, 51)');
+  await expect(retunedLink).toHaveCSS('color', 'rgb(10, 22, 40)');
   await retuned.hover();
-  await expect(retuned).toHaveCSS('background-color', 'rgb(150, 75, 45)');
+  await expect(retuned).toHaveCSS('background-color', 'rgb(170, 85, 51)');
+  await expect(retuned).toHaveCSS('border-top-color', 'rgb(170, 85, 51)');
   await expect(retunedLink).toHaveCSS('color', 'rgb(255, 255, 255)');
 
   expect(errors).toEqual([]);
@@ -486,11 +506,11 @@ test('download button saves a complete HTML document with the signature', async 
   expect(file).toContain('<title>Nurul Aisyah | Wirabot email signature</title>');
   expect(file).toContain('Senior Robotics Engineer</span><span style="color: #A6ADB7;">&nbsp;|&nbsp;</span>Wirabot Sdn. Bhd.');
   expect(file).toContain('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"');
-  expect(file).toContain('border-radius: 999px; padding: 6px 14px;');
-  expect(file).toContain('background-color: #F04B17;');
-  expect(file).toContain('.wb-site-pill:hover {\n    background-color: #D34214 !important;');
-  expect(file).toContain('.wb-site-pill:hover .wb-site-link {\n    color: #FFFFFF !important;');
-  expect(file).toContain('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #C53D13 !important;');
+  expect(file).toContain('border: 1px solid #F04B17; border-radius: 999px; padding: 5px 13px;');
+  expect(file).toContain('background-color: #FFFFFF;');
+  expect(file).toContain('.wb-site-pill:hover {\n    background-color: #F04B17 !important;\n    border-color: #F04B17 !important;');
+  expect(file).toContain('.wb-site-pill:hover .wb-site-link {\n    color: #0A1628 !important;');
+  expect(file).toContain('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #C53D13 !important;\n    border-color: #C53D13 !important;');
   expect(file).toContain('transform: translateY(1px);');
   expect(file).toContain('46350 Petaling Jaya, Selangor');
   expect(file).not.toContain('127.0.0.1');
