@@ -1,0 +1,15 @@
+{
+  "name": "wirabot-email-sig-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wirabot email signature builder for Gmail, hosted on GitHub Pages.",
+  "scripts": {
+    "serve": "python3 -m http.server 4173 --directory site",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

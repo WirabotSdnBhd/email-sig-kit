@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-app-state="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wirabot email signature kit</title>
+  <meta name="description" content="Build and copy your Wirabot email signature for Gmail.">
+  <meta name="theme-color" content="#0A1628">
+  <link rel="icon" type="image/png" href="./assets/wirabot-logo.png">
+  <link rel="preload" href="./assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#details-form">Skip to your details</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Wirabot email signature kit, home">
+        <img class="brand-logo" src="./assets/wirabot-logo.png" width="36" height="36" alt="">
+        <span class="brand-word">WIRABOT</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-product">Email signature kit</span>
+      </a>
+      <nav aria-label="Page sections">
+        <a class="header-link" href="#gmail-setup">
+          Gmail setup
+          <svg class="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12m0 0-4.5-4.5M10 16l4.5-4.5"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="builder">
+      <div class="details-col">
+        <section class="intro" aria-labelledby="page-title">
+          <h1 id="page-title">Your signature,<br>ready for Gmail.</h1>
+          <p class="intro-copy">Fill in your details, copy the finished signature, and paste it into Gmail. Your details stay in this browser.</p>
+        </section>
+
+        <form class="details-panel" id="details-form" novalidate aria-labelledby="details-heading">
+          <div class="panel-head">
+            <h2 id="details-heading">Your details</h2>
+            <button class="clear-button" id="clear-button" type="button" disabled>Clear details</button>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" maxlength="60" required placeholder="Adam Zailani" aria-describedby="name-error">
+              <p class="field-error" id="name-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="job-title">Job title</label>
+              <input id="job-title" name="jobTitle" type="text" autocomplete="organization-title" maxlength="48" required placeholder="Business Development Manager" aria-describedby="job-title-hint job-title-error">
+              <p class="field-hint" id="job-title-hint">Sits before Wirabot Sdn. Bhd., separated by a pipe.</p>
+              <p class="field-error" id="job-title-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="email">Work email</label>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder="you@wirabot.com" aria-describedby="email-error">
+              <p class="field-error" id="email-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="phone">Phone number</label>
+                <span class="optional-tag" id="phone-optional">Optional</span>
+              </div>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+60 12-345 6789" aria-describedby="phone-hint phone-optional phone-error">
+              <p class="field-hint" id="phone-hint">Include the country code. Leave it blank to hide it.</p>
+              <p class="field-error" id="phone-error" hidden></p>
+            </div>
+          </div>
+
+          <p class="panel-foot">Company name, address, logo, and links are managed for the whole team.</p>
+        </form>
+      </div>
+
+      <section class="stage" id="preview-stage" aria-labelledby="preview-heading">
+        <div class="stage-head">
+          <div class="stage-label">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <h2 id="preview-heading">Live preview</h2>
+          </div>
+          <span class="state-chip" id="preview-state" data-state="loading">Loading</span>
+        </div>
+
+        <div class="preview-scroll" id="preview-scroll" role="group" aria-label="Signature preview">
+          <div class="sheet">
+            <p class="email-signoff" aria-hidden="true">Best regards,</p>
+            <div id="signature-preview" class="signature-preview" aria-live="off">
+              <p class="preview-loading">Loading preview&hellip;</p>
+            </div>
+          </div>
+        </div>
+        <p class="scroll-hint" id="scroll-hint" hidden>Scroll sideways to see the full signature.</p>
+
+        <div class="stage-actions">
+          <button class="button button-primary" id="copy-button" type="button" disabled>
+            <svg class="icon icon-copy" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5A2 2 0 0 0 11 3.5H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></svg>
+            <svg class="icon icon-check" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.6 3.6 7.4-8"/></svg>
+            <span id="copy-button-label">Copy signature</span>
+          </button>
+          <button class="button button-secondary" id="download-button" type="button" disabled>
+            <svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9m0 0L6.5 9M10 12.5 13.5 9M4 15.5h12"/></svg>
+            <span>Download HTML</span>
+          </button>
+        </div>
+
+        <p class="stage-status" id="copy-status" data-tone="neutral" role="status" aria-live="polite">Only the signature is copied. Paste it into Gmail with Ctrl+V (&#8984;V on Mac).</p>
+        <noscript>
+          <p class="stage-status" data-tone="error">This builder needs JavaScript to generate your signature.</p>
+        </noscript>
+      </section>
+
+      <section class="steps" id="gmail-setup" aria-labelledby="gmail-setup-heading">
+        <h2 id="gmail-setup-heading">Add it to Gmail</h2>
+        <p class="steps-intro">Set this up in Gmail on a computer. It takes about a minute.</p>
+
+        <ol class="steps-list">
+          <li>
+            <div>
+              <h3>Open your Gmail settings</h3>
+              <p>Click the gear icon at the top right of Gmail, then choose <strong>See all settings</strong>.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Create a signature</h3>
+              <p>On the <strong>General</strong> tab, scroll to <strong>Signature</strong> and click <strong>Create new</strong>. Name it Wirabot.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Paste and save</h3>
+              <p>Click inside the signature box and paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>&#8984;</kbd>+<kbd>V</kbd> on Mac). Scroll to the bottom and click <strong>Save changes</strong>.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="setup-note">
+          <svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.4v.2"/></svg>
+          <p><strong>Using Gmail on your phone?</strong> The mobile app keeps a separate, simpler signature. Set up your full signature in Gmail on a computer; recipients will still see it on mobile.</p>
+        </div>
+
+        <a class="button button-video" id="video-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 4.8v10.4a.7.7 0 0 0 1.07.6l8.2-5.2a.7.7 0 0 0 0-1.2l-8.2-5.2A.7.7 0 0 0 7 4.8Z"/></svg>
+          <span>Watch the setup video</span>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Wirabot Sdn. Bhd. <span aria-hidden="true">&middot;</span> Internal tool</p>
+      <a href="https://github.com/WirabotSdnBhd/email-sig-kit" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

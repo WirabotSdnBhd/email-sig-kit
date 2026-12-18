@@ -1,0 +1,24 @@
+{
+  "companyName": "Wirabot Sdn. Bhd.",
+  "website": {
+    "label": "wirabot.com",
+    "url": "https://wirabot.com"
+  },
+  "addressLines": [
+    "Unit 705, Block A,",
+    "Pusat Dagangan Phileo Damansara II,",
+    "15, Jalan 16/11, off Jalan Damansara,",
+    "46350 Petaling Jaya, Selangor"
+  ],
+  "logoUrl": "https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png",
+  "logoPath": "assets/wirabot-logo.png",
+  "setupVideoUrl": "",
+  "colors": {
+    "navy": "#0A1628",
+    "orange": "#F04E23",
+    "contact": "#555555",
+    "muted": "#6B7280",
+    "faint": "#6B7280",
+    "separator": "#A6ADB7"
+  }
+}
