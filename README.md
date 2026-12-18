@@ -32,12 +32,12 @@ Edit [`site/config.json`](site/config.json), commit, and push to `main`. The dep
 | Key | What it controls |
 | --- | --- |
 | `companyName` | The company name shown after the pipe on the subtitle line. |
-| `website.label` / `website.url` | Text and link of the navy website button. `url` must be `https://`. |
+| `website.label` / `website.url` | Text and link of the website pill. `url` must be `https://`. |
 | `addressLines` | The office address, one array entry per line. Must contain exactly four non-empty lines. |
 | `logoUrl` | Absolute `https://` URL of the logo embedded in copied signatures. Keep this URL stable. |
 | `logoPath` | Path to the bundled logo, used only for the on-page preview when running locally. |
 | `setupVideoUrl` | Leave as `""` to hide the video button. Set an `https://` URL to show **Watch the setup video** under the Gmail steps. |
-| `colors` | Six-digit hex colours for the signature: `navy`, `orange`, `logoOrange` (the website button, sampled from the logo), `contact`, `muted`, `faint`, `separator`. |
+| `colors` | Six-digit hex colours for the signature: `navy`, `orange` (divider and dot), `buttonOrange` (subdued website pill fill), `contact`, `muted`, `faint`, `separator`. The pill's hover and pressed shades are derived automatically from `buttonOrange`. |
 
 The page validates this file on load. A broken setting shows an error message instead of producing a malformed signature, and the checks reject missing or wrongly typed values.
 
@@ -59,6 +59,9 @@ If the logo artwork changes, replace `site/assets/wirabot-logo.png` at the same 
 
 - [`site/signature.js`](site/signature.js) is the single source of truth for the signature. It builds a table-based, inline-styled HTML fragment that survives Gmail's signature editor. The same module validates the config and each person's details, and escapes every value before it reaches the markup.
 - The live preview in [`site/app.js`](site/app.js) renders the exact HTML that **Copy signature** puts on the clipboard. While running on `localhost`, only the preview image is swapped to the bundled logo; copied and downloaded signatures always use the absolute `logoUrl`.
+- The `wirabot.com` pill uses `buttonOrange`, a slightly desaturated shade of the logo orange, so it stays secondary to the name and logo. Its hover shade is 90% of that colour and its pressed shade is 80%, keeping white text at 4.5:1 contrast or better.
+- In the live preview and in a downloaded HTML file, the pill darkens on hover and presses down 1px while clicked. In the preview, clicking the website link opens it in a new tab so the form is not lost.
+- **Gmail signature limitation:** pasting HTML into Gmail's signature editor strips `<style>` blocks and classes, keeping only inline styles. A pasted signature therefore shows the subdued resting pill and the link works normally, but Gmail does not support custom hover or pressed effects inside signatures. Those effects are limited to the builder preview and the downloaded HTML fallback.
 - Copying writes both `text/html` and `text/plain` to the clipboard. If the async Clipboard API is unavailable, it selects the preview and uses the browser's copy command. If both fail, it leaves the signature selected and explains how to copy it manually.
 - No backend, accounts, analytics, or third-party scripts. Fonts (Inter and Montserrat, SIL Open Font License) are self-hosted in `site/assets/fonts/`.
 - The signature is roughly 3,000 characters, well below Gmail's 10,000-character signature limit. A test guards against it growing past 5,000 characters.

@@ -4,6 +4,7 @@ import {
   buildPlainText,
   buildSignatureHtml,
   cleanDetails,
+  getSiteButtonPalette,
   validateConfig,
   validateDetails,
 } from './signature.js';
@@ -165,6 +166,12 @@ function fitPreview() {
   }
 }
 
+function applyPreviewButtonPalette() {
+  const palette = getSiteButtonPalette(config);
+  els.preview.style.setProperty('--site-button-hover', palette.hover);
+  els.preview.style.setProperty('--site-button-active', palette.active);
+}
+
 function renderPreview() {
   if (!config) return;
   els.preview.innerHTML = buildSignatureHtml(previewDetails(readRawDetails()), config);
@@ -177,6 +184,13 @@ function renderPreview() {
     if (previewImage) {
       previewImage.src = new URL(config.logoPath, document.baseURI).href;
     }
+  }
+
+  // Website links open in a new tab from the preview so nobody loses what they
+  // typed. Copied and downloaded signatures keep the plain link without target.
+  for (const link of els.preview.querySelectorAll('a[href^="http"]')) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
   }
 
   updatePreviewState();
@@ -450,6 +464,7 @@ async function init() {
   }
 
   applyVideoLink();
+  applyPreviewButtonPalette();
   els.copyButton.disabled = false;
   els.downloadButton.disabled = false;
   renderPreview();

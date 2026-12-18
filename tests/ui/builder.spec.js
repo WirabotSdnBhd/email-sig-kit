@@ -123,11 +123,13 @@ test('filled details produce a ready signature with title, contact links and opt
     telText: root.querySelector('a[href^="tel:"]')?.textContent,
     site: root.querySelector('a[href="https://wirabot.com"]')?.textContent.replace(/\u00a0/g, ' '),
     siteBackground: getComputedStyle(
-      root.querySelector('a[href="https://wirabot.com"]').parentElement,
+      root.querySelector('a[href="https://wirabot.com"]'),
     ).backgroundColor,
     siteTextColor: getComputedStyle(
       root.querySelector('a[href="https://wirabot.com"]'),
     ).color,
+    siteTarget: root.querySelector('a[href="https://wirabot.com"]')?.getAttribute('target'),
+    siteRel: root.querySelector('a[href="https://wirabot.com"]')?.getAttribute('rel'),
     address: [...root.querySelectorAll('td')]
       .find((td) => td.textContent.includes('Unit 705, Block A,'))
       ?.innerText.replace(/\u00a0/g, ' '),
@@ -138,8 +140,11 @@ test('filled details produce a ready signature with title, contact links and opt
   expect(signature.tel).toBe('tel:+60123456789');
   expect(signature.telText).toBe('+60 12-345 6789');
   expect(signature.site).toBe('wirabot.com  \u2197');
-  expect(signature.siteBackground).toBe('rgb(240, 75, 23)');
-  expect(signature.siteTextColor).toBe('rgb(10, 22, 40)');
+  expect(signature.siteBackground).toBe('rgb(182, 85, 53)');
+  expect(signature.siteTextColor).toBe('rgb(255, 255, 255)');
+  // The on-page preview opens the website in a new tab so the form is not lost.
+  expect(signature.siteTarget).toBe('_blank');
+  expect(signature.siteRel).toBe('noopener noreferrer');
   expect(signature.address.split('\n')).toEqual(config.addressLines);
 
   // Removing the phone keeps the signature valid and drops the separator.
@@ -280,7 +285,11 @@ test('copy button puts rich HTML and plain text on the clipboard with the produc
   expect(html).toContain('href="mailto:nurul.aisyah@wirabot.com"');
   expect(html).toContain('href="tel:+60123456789"');
   expect(html).toContain('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"');
-  expect(html).toContain('bgcolor="#F04B17"');
+  expect(html).toContain('class="wb-site-link"');
+  expect(html).toMatch(/href="https:\/\/wirabot\.com\/?"/);
+  expect(html).toContain('background-color: #B65535; color: #FFFFFF;');
+  expect(html).not.toContain('target="_blank"');
+  expect(html).not.toContain('<style');
   expect(html).toContain('46350 Petaling Jaya, Selangor');
   expect(html).not.toContain('127.0.0.1');
   expect(html.length).toBeLessThan(10000);
@@ -312,6 +321,52 @@ test('editing details after copying resets the copied state', async ({ page, con
   await expect(page.locator('#copy-button')).toHaveAttribute('data-copied', 'false');
   await expect(page.locator('#copy-status')).toHaveText(DEFAULT_STATUS);
   await expect(page.locator('#signature-preview')).toContainText('Nurul Aisyah Binti Ali');
+
+  expect(errors).toEqual([]);
+});
+
+test('website pill darkens on hover and presses on click in the preview', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openBuilder(page);
+  await fillDetails(page);
+
+  const pill = page.locator('#signature-preview .wb-site-link');
+  await expect(pill).toHaveAttribute('target', '_blank');
+  await expect(pill).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(pill).toHaveCSS('background-color', 'rgb(182, 85, 53)');
+
+  await pill.hover();
+  await expect(pill).toHaveCSS('background-color', 'rgb(164, 77, 48)');
+
+  // Keep the test page in place while a real mouse press exercises :active.
+  await page.evaluate(() => {
+    document
+      .querySelector('#signature-preview .wb-site-link')
+      .addEventListener('click', (event) => event.preventDefault());
+  });
+  const box = await pill.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(pill).toHaveCSS('background-color', 'rgb(146, 68, 42)');
+  await expect(pill).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 1)');
+
+  await page.mouse.up();
+  await expect(pill).toHaveCSS('background-color', 'rgb(164, 77, 48)');
+  await page.mouse.move(8, 8);
+  await expect(pill).toHaveCSS('background-color', 'rgb(182, 85, 53)');
+
+  // Retuning the shared colour moves the hover and pressed shades with it.
+  await page.route('**/config.json', (route) =>
+    route.fulfill({
+      json: { ...config, colors: { ...config.colors, buttonOrange: '#AA5533' } },
+    }),
+  );
+  await openBuilder(page);
+  await fillDetails(page);
+  const retuned = page.locator('#signature-preview .wb-site-link');
+  await expect(retuned).toHaveCSS('background-color', 'rgb(170, 85, 51)');
+  await retuned.hover();
+  await expect(retuned).toHaveCSS('background-color', 'rgb(153, 77, 46)');
 
   expect(errors).toEqual([]);
 });
@@ -406,7 +461,10 @@ test('download button saves a complete HTML document with the signature', async 
   expect(file).toContain('<title>Nurul Aisyah | Wirabot email signature</title>');
   expect(file).toContain('Senior Robotics Engineer</span><span style="color: #A6ADB7;">&nbsp;|&nbsp;</span>Wirabot Sdn. Bhd.');
   expect(file).toContain('src="https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png"');
-  expect(file).toContain('bgcolor="#F04B17"');
+  expect(file).toContain('background-color: #B65535; color: #FFFFFF;');
+  expect(file).toContain('.wb-site-link:hover {\n    background-color: #A44D30 !important;');
+  expect(file).toContain('.wb-site-link:active {\n    background-color: #92442A !important;');
+  expect(file).toContain('transform: translateY(1px);');
   expect(file).toContain('46350 Petaling Jaya, Selangor');
   expect(file).not.toContain('127.0.0.1');
 

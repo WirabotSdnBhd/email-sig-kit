@@ -18,7 +18,7 @@ export const GMAIL_SIGNATURE_LIMIT = 10000;
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^\+?[0-9\s().-]+$/;
-const COLOR_KEYS = ['navy', 'orange', 'logoOrange', 'contact', 'muted', 'faint', 'separator'];
+const COLOR_KEYS = ['navy', 'orange', 'buttonOrange', 'contact', 'muted', 'faint', 'separator'];
 
 /** Escape a value for use in HTML text or a double-quoted attribute. */
 export function escapeHtml(value) {
@@ -182,6 +182,30 @@ export function isDetailsValid(raw) {
   return Object.keys(validateDetails(raw)).length === 0;
 }
 
+function shadeHexColor(hex, factor) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  return `#${channels
+    .map((channel) => Math.round(channel * factor))
+    .map((channel) => channel.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()}`;
+}
+
+/**
+ * Colours for the wirabot.com pill. Hover and pressed shades are derived from
+ * the shared button colour so they stay in step if a maintainer retunes it.
+ */
+export function getSiteButtonPalette(config) {
+  const base = config.colors.buttonOrange.toUpperCase();
+  return {
+    base,
+    hover: shadeHexColor(base, 0.9),
+    active: shadeHexColor(base, 0.8),
+    text: '#FFFFFF',
+  };
+}
+
 /**
  * Build the paste-ready signature fragment.
  * `details` and `config` are escaped before they reach the markup.
@@ -194,6 +218,7 @@ export function buildSignatureHtml(rawDetails = {}, config) {
 
   const details = cleanDetails(rawDetails);
   const colors = config.colors;
+  const siteButton = getSiteButtonPalette(config);
   const tel = normalizePhoneForTel(details.phone);
 
   const phoneMarkup = tel
@@ -250,8 +275,8 @@ export function buildSignatureHtml(rawDetails = {}, config) {
         <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse: collapse;">
           <tbody>
             <tr>
-              <td bgcolor="${colors.logoOrange}" style="background-color: ${colors.logoOrange}; border-radius: 14px; padding: 6px 14px;">
-                <a href="${escapeHtml(config.website.url)}" style="color: ${colors.navy}; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
+              <td>
+                <a class="wb-site-link" href="${escapeHtml(config.website.url)}" style="display: inline-block; background-color: ${siteButton.base}; color: ${siteButton.text}; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap; border-radius: 14px; padding: 6px 14px;">${escapeHtml(config.website.label.trim())}&nbsp;&nbsp;&#8599;</a>
               </td>
             </tr>
           </tbody>
@@ -282,16 +307,41 @@ export function buildPlainText(rawDetails = {}, config) {
 export function buildDocumentHtml(rawDetails = {}, config) {
   const details = cleanDetails(rawDetails);
   const title = `${details.name} | Wirabot email signature`;
+  const signatureHtml = buildSignatureHtml(rawDetails, config);
+  const siteButton = getSiteButtonPalette(config);
 
+  // Gmail removes <style> blocks when pasted, but a downloaded file opened in a
+  // browser can offer hover and pressed feedback on the website pill.
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
+<style>
+  .wb-site-link {
+    transition: background-color 140ms ease, transform 90ms ease;
+  }
+  .wb-site-link:hover {
+    background-color: ${siteButton.hover} !important;
+  }
+  .wb-site-link:active {
+    background-color: ${siteButton.active} !important;
+    transform: translateY(1px);
+  }
+  .wb-site-link:focus-visible {
+    outline: 2px solid ${escapeHtml(config.colors.orange)};
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wb-site-link {
+      transition: none;
+    }
+  }
+</style>
 </head>
 <body style="margin: 24px;">
-${buildSignatureHtml(rawDetails, config)}
+${signatureHtml}
 </body>
 </html>
 `;

@@ -525,6 +525,26 @@ button {
   min-height: 100px;
 }
 
+/* Hover and pressed feedback for the website pill. These states work in the
+   live preview and downloaded HTML; Gmail keeps only the inline resting style. */
+.signature-preview .wb-site-link {
+  transition: background-color 0.14s ease, transform 0.09s ease;
+}
+
+.signature-preview .wb-site-link:hover {
+  background-color: var(--site-button-hover, #a44d30) !important;
+}
+
+.signature-preview .wb-site-link:active {
+  background-color: var(--site-button-active, #92442a) !important;
+  transform: translateY(1px);
+}
+
+.signature-preview .wb-site-link:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
 .preview-loading {
   margin: 0;
   padding: 32px 0;
