@@ -247,6 +247,7 @@ test('copy button puts rich HTML and plain text on the clipboard with the produc
   await expect(page.locator('#copy-status')).toHaveAttribute('data-tone', 'success');
   await expect(page.locator('#copy-button .icon-check')).toBeVisible();
   await expect(page.locator('#copy-button .icon-copy')).toBeHidden();
+  await expect(page.locator('#copy-button')).toHaveCSS('background-color', 'rgb(183, 235, 203)');
 
   const clipboard = await page.evaluate(async () => {
     const items = await navigator.clipboard.read();

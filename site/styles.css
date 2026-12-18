@@ -593,10 +593,13 @@ button {
   transform: translateY(0);
 }
 
-.button-primary[data-copied="true"] {
+.button-primary[data-copied="true"],
+.button-primary[data-copied="true"]:hover:not(:disabled),
+.button-primary[data-copied="true"]:active:not(:disabled) {
   background: var(--success);
   box-shadow: none;
   color: #083d25;
+  transform: none;
 }
 
 .button .icon-check {
