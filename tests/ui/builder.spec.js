@@ -48,11 +48,16 @@ test('loads shared company settings and starts with an example preview', async (
   await expect(page.locator('#copy-button')).toBeEnabled();
   await expect(page.locator('#download-button')).toBeEnabled();
   await expect(page.locator('#clear-button')).toBeDisabled();
-  await expect(page.locator('#video-link')).toBeVisible();
-  await expect(page.locator('#video-link')).toHaveAttribute(
+  await expect(page.locator('#setup-video')).toBeVisible();
+  await expect(page.locator('#video-link')).toBeHidden();
+  await expect(page.locator('#setup-video-external')).toHaveAttribute(
     'href',
     'https://wirabotsdnbhd.github.io/email-sig-kit/assets/gmail-signature-tutorial.mp4',
   );
+  const videoSrc = await page.locator('#setup-video-player').getAttribute('src');
+  const videoPoster = await page.locator('#setup-video-player').getAttribute('poster');
+  expect(new URL(videoSrc).pathname).toBe('/assets/gmail-signature-tutorial.mp4');
+  expect(new URL(videoPoster).pathname).toBe('/assets/gmail-signature-tutorial-poster.jpg');
 
   const preview = page.locator('#signature-preview');
   await expect(preview).toContainText('Your Name');
@@ -525,7 +530,26 @@ test('download button saves a complete HTML document with the signature', async 
   expect(errors).toEqual([]);
 });
 
-test('setup video link appears only when configured', async ({ page }) => {
+test('direct setup video plays inline in the Gmail setup section', async ({ page }) => {
+  const errors = trackErrors(page);
+  await openBuilder(page);
+
+  await expect(page.locator('#setup-video')).toBeVisible();
+  await expect(page.locator('#video-link')).toBeHidden();
+  await expect(page.locator('#setup-video-play')).toBeVisible();
+  await expect(page.locator('#setup-video-player')).not.toHaveAttribute('controls', '');
+
+  await page.locator('#setup-video-play').click();
+
+  await expect(page.locator('#setup-video-play')).toBeHidden();
+  await expect(page.locator('#setup-video-frame')).toHaveAttribute('data-started', 'true');
+  const controlsEnabled = await page.locator('#setup-video-player').evaluate((el) => el.controls);
+  expect(controlsEnabled).toBe(true);
+
+  expect(errors).toEqual([]);
+});
+
+test('setup video link appears as fallback for external video hosts and hides when empty', async ({ page }) => {
   const errors = trackErrors(page);
   const videoUrl = 'https://www.youtube.com/watch?v=wirabot-setup';
   await page.route('**/config.json', (route) =>
@@ -534,11 +558,20 @@ test('setup video link appears only when configured', async ({ page }) => {
   await openBuilder(page);
 
   const link = page.locator('#video-link');
+  await expect(page.locator('#setup-video')).toBeHidden();
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', videoUrl);
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(link).toContainText('Watch the setup video');
+
+  await page.unroute('**/config.json');
+  await page.route('**/config.json', (route) =>
+    route.fulfill({ json: { ...config, setupVideoUrl: '' } }),
+  );
+  await openBuilder(page);
+  await expect(page.locator('#setup-video')).toBeHidden();
+  await expect(page.locator('#video-link')).toBeHidden();
 
   expect(errors).toEqual([]);
 });

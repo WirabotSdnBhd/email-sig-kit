@@ -50,6 +50,8 @@ test('team config is valid and holds the final company details', () => {
     config.setupVideoUrl,
     'https://wirabotsdnbhd.github.io/email-sig-kit/assets/gmail-signature-tutorial.mp4',
   );
+  assert.equal(config.setupVideoPath, 'assets/gmail-signature-tutorial.mp4');
+  assert.equal(config.setupVideoPosterPath, 'assets/gmail-signature-tutorial-poster.jpg');
   assert.equal(config.colors.buttonColor, '#F04B17');
   assert.equal(config.colors.buttonOrange, undefined);
 });

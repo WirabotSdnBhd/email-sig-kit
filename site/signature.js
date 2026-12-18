@@ -120,6 +120,22 @@ export function validateConfig(config) {
     errors.push('setupVideoUrl must be empty or an https:// URL.');
   }
 
+  if (
+    config.setupVideoPath !== '' &&
+    config.setupVideoPath !== undefined &&
+    !isNonEmptyString(config.setupVideoPath)
+  ) {
+    errors.push('setupVideoPath must be empty or a relative path.');
+  }
+
+  if (
+    config.setupVideoPosterPath !== '' &&
+    config.setupVideoPosterPath !== undefined &&
+    !isNonEmptyString(config.setupVideoPosterPath)
+  ) {
+    errors.push('setupVideoPosterPath must be empty or a relative path.');
+  }
+
   if (!config.colors || typeof config.colors !== 'object') {
     errors.push('colors must be an object of hex colours.');
   } else {

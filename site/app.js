@@ -25,6 +25,7 @@ const ERROR_IDS = {
 };
 const DEFAULT_STATUS = 'Only the signature is copied. Paste it into Gmail with Ctrl+V (\u2318V on Mac).';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '']);
+const DIRECT_VIDEO_PATTERN = /\.(?:mp4|webm|ogg|ogv|mov|m4v)(?:[?#].*)?$/i;
 const MIN_PREVIEW_ZOOM = 0.78;
 const MESSAGE_TIMEOUT_MS = 3000;
 
@@ -46,6 +47,12 @@ const els = {
   copyLabel: document.getElementById('copy-button-label'),
   downloadButton: document.getElementById('download-button'),
   status: document.getElementById('copy-status'),
+  setupVideo: document.getElementById('setup-video'),
+  videoFrame: document.getElementById('setup-video-frame'),
+  videoPlayer: document.getElementById('setup-video-player'),
+  videoPlayButton: document.getElementById('setup-video-play'),
+  videoCaption: document.getElementById('setup-video-caption'),
+  videoExternal: document.getElementById('setup-video-external'),
   videoLink: document.getElementById('video-link'),
 };
 
@@ -419,6 +426,9 @@ function bindEvents() {
   els.copyButton.addEventListener('click', handleCopy);
   els.downloadButton.addEventListener('click', handleDownload);
   els.clearButton.addEventListener('click', handleClear);
+  els.videoPlayButton.addEventListener('click', startInlineVideo);
+  els.videoPlayer.addEventListener('play', revealVideoControls);
+  els.videoPlayer.addEventListener('loadedmetadata', updateVideoDuration);
 
   window.addEventListener('resize', () => {
     window.cancelAnimationFrame(resizeFrame);
@@ -444,12 +454,76 @@ function showConfigError(error) {
   console.error('Wirabot signature kit could not load its configuration.', error);
 }
 
-function applyVideoLink() {
+function formatDuration(seconds) {
+  const total = Math.round(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = String(total % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function updateVideoDuration() {
+  const { duration } = els.videoPlayer;
+  if (!Number.isFinite(duration) || duration <= 0) return;
+  els.videoCaption.textContent = `Gmail setup walkthrough \u00b7 ${formatDuration(duration)}`;
+}
+
+function revealVideoControls() {
+  els.videoPlayer.controls = true;
+  els.videoPlayButton.hidden = true;
+  els.videoFrame.dataset.started = 'true';
+}
+
+function startInlineVideo() {
+  revealVideoControls();
+  const playPromise = els.videoPlayer.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {});
+  }
+  els.videoPlayer.focus();
+}
+
+function isLocalBundledVideo(url, videoPath) {
+  const normalizedPath = (videoPath || '').trim().replace(/^\.?\//, '');
+  if (!normalizedPath) return false;
+  try {
+    return new URL(url).pathname.endsWith(`/${normalizedPath}`);
+  } catch {
+    return false;
+  }
+}
+
+function applySetupVideo() {
   const url = (config.setupVideoUrl || '').trim();
   if (!url) {
+    els.setupVideo.hidden = true;
     els.videoLink.hidden = true;
     return;
   }
+
+  if (DIRECT_VIDEO_PATTERN.test(url)) {
+    const useLocalBundle = isLocalBundledVideo(url, config.setupVideoPath);
+    const playbackUrl =
+      LOCAL_HOSTS.has(window.location.hostname) && useLocalBundle
+        ? new URL(config.setupVideoPath, document.baseURI).href
+        : url;
+
+    els.videoPlayer.src = playbackUrl;
+    if (useLocalBundle && config.setupVideoPosterPath) {
+      els.videoPlayer.poster = new URL(config.setupVideoPosterPath, document.baseURI).href;
+    } else {
+      els.videoPlayer.removeAttribute('poster');
+    }
+    els.videoPlayer.controls = false;
+    els.videoPlayButton.hidden = false;
+    delete els.videoFrame.dataset.started;
+    els.videoCaption.textContent = 'Gmail setup walkthrough';
+    els.videoExternal.href = url;
+    els.setupVideo.hidden = false;
+    els.videoLink.hidden = true;
+    return;
+  }
+
+  els.setupVideo.hidden = true;
   els.videoLink.href = url;
   els.videoLink.hidden = false;
 }
@@ -475,7 +549,7 @@ async function init() {
     return;
   }
 
-  applyVideoLink();
+  applySetupVideo();
   applyPreviewButtonPalette();
   els.copyButton.disabled = false;
   els.downloadButton.disabled = false;

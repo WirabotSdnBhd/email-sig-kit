@@ -13,6 +13,8 @@
   "logoUrl": "https://wirabotsdnbhd.github.io/email-sig-kit/assets/wirabot-logo.png",
   "logoPath": "assets/wirabot-logo.png",
   "setupVideoUrl": "https://wirabotsdnbhd.github.io/email-sig-kit/assets/gmail-signature-tutorial.mp4",
+  "setupVideoPath": "assets/gmail-signature-tutorial.mp4",
+  "setupVideoPosterPath": "assets/gmail-signature-tutorial-poster.jpg",
   "colors": {
     "navy": "#0A1628",
     "orange": "#F04E23",
