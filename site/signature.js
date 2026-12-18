@@ -192,17 +192,42 @@ function shadeHexColor(hex, factor) {
     .toUpperCase()}`;
 }
 
+function relativeLuminance(hex) {
+  const channels = [1, 3, 5].map((offset) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(first, second) {
+  const [lighter, darker] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function pickButtonText(background, darkText) {
+  const white = '#FFFFFF';
+  return contrastRatio(background, white) >= contrastRatio(background, darkText) ? white : darkText.toUpperCase();
+}
+
 /**
  * Colours for the wirabot.com pill. Hover and pressed shades are derived from
  * the shared button colour so they stay in step if a maintainer retunes it.
+ * Each state picks whichever of white or brand navy reads more clearly on it.
  */
 export function getSiteButtonPalette(config) {
   const base = config.colors.buttonColor.toUpperCase();
+  const navy = config.colors.navy.toUpperCase();
+  const hover = shadeHexColor(base, 0.88);
+  const active = shadeHexColor(base, 0.82);
+
   return {
     base,
-    hover: shadeHexColor(base, 0.9),
-    active: shadeHexColor(base, 0.8),
-    text: '#FFFFFF',
+    hover,
+    active,
+    text: pickButtonText(base, navy),
+    hoverText: pickButtonText(hover, navy),
+    activeText: pickButtonText(active, navy),
   };
 }
 
@@ -323,13 +348,23 @@ export function buildDocumentHtml(rawDetails = {}, config) {
     cursor: pointer;
     transition: background-color 140ms ease, transform 90ms ease;
   }
+  .wb-site-link {
+    transition: color 140ms ease;
+  }
   .wb-site-pill:hover {
     background-color: ${siteButton.hover} !important;
+  }
+  .wb-site-pill:hover .wb-site-link {
+    color: ${siteButton.hoverText} !important;
   }
   .wb-site-pill:active,
   .wb-site-pill:has(.wb-site-link:active) {
     background-color: ${siteButton.active} !important;
     transform: translateY(1px);
+  }
+  .wb-site-pill:active .wb-site-link,
+  .wb-site-pill:has(.wb-site-link:active) .wb-site-link {
+    color: ${siteButton.activeText} !important;
   }
   .wb-site-link:focus-visible {
     outline: 2px solid ${escapeHtml(config.colors.orange)};
@@ -337,7 +372,8 @@ export function buildDocumentHtml(rawDetails = {}, config) {
     border-radius: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .wb-site-pill {
+    .wb-site-pill,
+    .wb-site-link {
       transition: none;
     }
   }

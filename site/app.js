@@ -170,6 +170,8 @@ function applyPreviewButtonPalette() {
   const palette = getSiteButtonPalette(config);
   els.preview.style.setProperty('--site-button-hover', palette.hover);
   els.preview.style.setProperty('--site-button-active', palette.active);
+  els.preview.style.setProperty('--site-button-hover-text', palette.hoverText);
+  els.preview.style.setProperty('--site-button-active-text', palette.activeText);
 }
 
 function renderPreview() {

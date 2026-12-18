@@ -47,7 +47,7 @@ test('team config is valid and holds the final company details', () => {
   assert.equal(config.addressLines.length, 4);
   assert.equal(config.addressLines[3], '46350 Petaling Jaya, Selangor');
   assert.equal(config.setupVideoUrl, '');
-  assert.equal(config.colors.buttonColor, '#607196');
+  assert.equal(config.colors.buttonColor, '#F04B17');
   assert.equal(config.colors.buttonOrange, undefined);
 });
 
@@ -67,12 +67,12 @@ test('signature has the agreed header, title pipe, contact line, address and pil
   // is the email-safe structure Gmail keeps when HTML is pasted as a signature.
   assert.ok(
     html.includes(
-      '<td class="wb-site-pill" bgcolor="#607196" style="background-color: #607196; border-radius: 999px; padding: 6px 14px;">',
+      '<td class="wb-site-pill" bgcolor="#F04B17" style="background-color: #F04B17; border-radius: 999px; padding: 6px 14px;">',
     ),
   );
   assert.ok(
     html.includes(
-      '<a class="wb-site-link" href="https://wirabot.com" style="color: #FFFFFF; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">wirabot.com&nbsp;&nbsp;&#8599;</a>',
+      '<a class="wb-site-link" href="https://wirabot.com" style="color: #0A1628; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap;">wirabot.com&nbsp;&nbsp;&#8599;</a>',
     ),
   );
   assert.ok(html.includes('border-radius: 999px'));
@@ -81,35 +81,38 @@ test('signature has the agreed header, title pipe, contact line, address and pil
   assert.ok(!html.includes('<style'));
 });
 
-test('website button palette stays derived and readable', () => {
+test('website button palette stays derived and readable in every state', () => {
   const palette = getSiteButtonPalette(config);
 
   assert.deepEqual(palette, {
-    base: '#607196',
-    hover: '#566687',
-    active: '#4D5A78',
-    text: '#FFFFFF',
+    base: '#F04B17',
+    hover: '#D34214',
+    active: '#C53D13',
+    text: '#0A1628',
+    hoverText: '#FFFFFF',
+    activeText: '#FFFFFF',
   });
 
-  for (const state of ['base', 'hover', 'active']) {
+  const textKeys = { base: 'text', hover: 'hoverText', active: 'activeText' };
+  for (const [state, textKey] of Object.entries(textKeys)) {
     assert.ok(
-      contrastRatio(palette[state], palette.text) >= 4.5,
-      `${state} ${palette[state]} should have at least 4.5:1 contrast with white text`,
+      contrastRatio(palette[state], palette[textKey]) >= 4.5,
+      `${state} ${palette[state]} should have at least 4.5:1 contrast with ${palette[textKey]} text`,
     );
   }
-  assert.ok(contrastRatio(palette.hover, palette.text) > contrastRatio(palette.base, palette.text));
-  assert.ok(contrastRatio(palette.active, palette.text) > contrastRatio(palette.hover, palette.text));
 
-  // Retuning the shared button colour automatically moves its hover and active shades.
+  // A darker shared button colour moves the derived shades and text colours with it.
   const retuned = getSiteButtonPalette({
     ...config,
     colors: { ...config.colors, buttonColor: '#aa5533' },
   });
   assert.deepEqual(retuned, {
     base: '#AA5533',
-    hover: '#994D2E',
-    active: '#884429',
+    hover: '#964B2D',
+    active: '#8B462A',
     text: '#FFFFFF',
+    hoverText: '#FFFFFF',
+    activeText: '#FFFFFF',
   });
 });
 
@@ -286,9 +289,12 @@ test('plain text and downloadable document mirror the signature', () => {
   assert.ok(documentHtml.endsWith('</body>\n</html>\n'));
 
   // A downloaded file opened in a browser gets hover and pressed feedback.
-  assert.ok(documentHtml.includes('.wb-site-pill:hover {\n    background-color: #566687 !important;\n  }'));
-  assert.ok(documentHtml.includes('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #4D5A78 !important;\n    transform: translateY(1px);\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:hover {\n    background-color: #D34214 !important;\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:hover .wb-site-link {\n    color: #FFFFFF !important;\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:active,\n  .wb-site-pill:has(.wb-site-link:active) {\n    background-color: #C53D13 !important;\n    transform: translateY(1px);\n  }'));
+  assert.ok(documentHtml.includes('.wb-site-pill:active .wb-site-link,\n  .wb-site-pill:has(.wb-site-link:active) .wb-site-link {\n    color: #FFFFFF !important;\n  }'));
   assert.ok(documentHtml.includes('transition: background-color 140ms ease, transform 90ms ease;'));
+  assert.ok(documentHtml.includes('transition: color 140ms ease;'));
   assert.ok(documentHtml.includes('@media (prefers-reduced-motion: reduce)'));
   assert.ok(documentHtml.includes('border-radius: 999px; padding: 6px 14px;'));
 });
